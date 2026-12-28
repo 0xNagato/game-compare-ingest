@@ -352,9 +352,9 @@ impl ExchangeService {
     }
 
     // ECB daily reference rates (EUR base). Source: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
-    // We'll use the JSON proxy at exchangerate.host for simplicity to avoid XML parsing.
+    // We'll use the JSON proxy at allratestoday.com (exchangerate.host format) for simplicity to avoid XML parsing.
     async fn fetch_ecb_daily(&self) -> Result<Vec<RateRow>> {
-        let url = "https://api.exchangerate.host/latest?base=EUR";
+        let url = "https://allratestoday.com/api/compat/exchangerate-host/latest?base=EUR";
         let resp = self.http.get(url).send().await?.error_for_status()?;
         let v: serde_json::Value = resp.json().await?;
         let fetched_at = Utc::now();
@@ -371,7 +371,7 @@ impl ExchangeService {
                         rate,
                         provider: "ecb".into(),
                         fetched_at,
-                        metadata: json!({"src":"exchangerate.host","kind":"daily"}),
+                        metadata: json!({"src":"allratestoday.com","kind":"daily"}),
                     });
                 }
             }
@@ -390,7 +390,7 @@ impl ExchangeService {
             .collect::<Vec<_>>()
             .join(",");
         let url = format!(
-            "https://api.exchangerate.host/latest?base={}&symbols={}",
+            "https://allratestoday.com/api/compat/exchangerate-host/latest?base={}&symbols={}",
             base, symbols
         );
         let resp = self.http.get(url).send().await?.error_for_status()?;
